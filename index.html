@@ -10,62 +10,33 @@
 <body>
 
 <script>
-function colorBlockedSquares() {
-  const red = '#9e2f2f';
-  const green = '#2a962a';
 
-  // Find the Exolve grid.
-  const grid = document.querySelector('.xlv-grid');
-  if (!grid) return false;
+// Customize the Exolve crossword grid.
+function customizeExolve(puz) {
 
-  // Avoid applying colors more than once.
-  if (grid.dataset.blocksColored === 'true') return true;
+  for (let row = 0; row < puz.gridHeight; row++) {
+    for (let col = 0; col < puz.gridWidth; col++) {
 
-  // Find the grid's individual cells.
-  const cells = grid.querySelectorAll('.xlv-cell');
-  if (!cells.length) return false;
+      // Only color blocked squares.
+      if (puz.grid[row][col].isLight) {
+        continue;
+      }
 
-  // Determine grid dimensions.
-  const rows = 12;
-  const cols = 12;
+      // Alternate red and green in a checkerboard pattern.
+      const color = (row + col) % 2 === 0
+        ? '#9e2f2f'
+        : '#2a962a';
 
-  cells.forEach((cell, index) => {
-    const row = Math.floor(index / cols);
-    const col = index % cols;
-
-    // Exolve blocked cells are not light cells.
-    if (cell.classList.contains('xlv-cell-light')) return;
-
-    // Create a colored background overlay.
-    const overlay = document.createElement('div');
-
-    overlay.style.position = 'absolute';
-    overlay.style.inset = '1px';
-    overlay.style.backgroundColor =
-      (row + col) % 2 === 0 ? red : green;
-    overlay.style.pointerEvents = 'none';
-    overlay.style.zIndex = '0';
-
-    // Preserve the original cell and its borders.
-    cell.style.position = 'relative';
-    cell.insertBefore(overlay, cell.firstChild);
-  });
-
-  grid.dataset.blocksColored = 'true';
-  return true;
-}
-
-// Wait for Exolve to finish creating the grid.
-const observer = new MutationObserver(() => {
-  if (colorBlockedSquares()) {
-    observer.disconnect();
+      // Use Exolve's built-in colored rectangle function.
+      puz.colourGroup.appendChild(
+        puz.makeColouredRect(row, col, color)
+      );
+    }
   }
-});
 
-observer.observe(document.body, {
-  childList: true,
-  subtree: true
-});
+  // Make the colored rectangles visible.
+  puz.colourGroup.style.display = '';
+}
 
 createExolve(`
 exolve-begin
@@ -110,6 +81,7 @@ exolve-begin
   12 <a href="https://themammothtribune.org/3659/sports/team-spotlight-4-juniors-build-memories-at-the-deep-end/" target="_blank" rel="noopener noreferrer">Noah Lucero [2028] hits the gym because he’s ___</a> (4) [GOJO]
 exolve-end
 `);
+
 </script>
 
 </body>
