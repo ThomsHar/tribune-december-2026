@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,126 +7,7 @@
 <script src="https://viresh-ratnakar.github.io/exolve-m.js"></script>
 </head>
 <body>
-
 <script>
-
-// Color the blocked squares in Exolve's SVG grid.
-function colorBlockedSquares() {
-  const GRID_WIDTH = 12;
-  const GRID_HEIGHT = 12;
-
-  const RED = '#9e2f2f';
-  const GREEN = '#2a962a';
-
-  // Find the SVG containing the crossword grid.
-  const svgs = document.querySelectorAll('svg');
-
-  for (const svg of svgs) {
-    const rects = Array.from(svg.querySelectorAll('rect'));
-
-    // Find the original black background rectangle.
-    const background = rects.find(rect =>
-      Number(rect.getAttribute('x')) === 0 &&
-      Number(rect.getAttribute('y')) === 0 &&
-      rect.getAttribute('style')?.includes('fill: black')
-    );
-
-    if (!background) continue;
-
-    // Find the existing white playable squares.
-    const whiteRects = rects.filter(rect =>
-      rect.getAttribute('style')?.includes('fill: white')
-    );
-
-    if (!whiteRects.length) continue;
-
-    // Prevent duplicate coloring.
-    if (svg.dataset.blocksColored === 'true') return true;
-
-    // Get actual square dimensions and spacing.
-    const cellWidth = Number(whiteRects[0].getAttribute('width'));
-    const cellHeight = Number(whiteRects[0].getAttribute('height'));
-
-    const backgroundWidth = Number(background.getAttribute('width'));
-    const backgroundHeight = Number(background.getAttribute('height'));
-
-    const stepX = (backgroundWidth - 1) / GRID_WIDTH;
-    const stepY = (backgroundHeight - 1) / GRID_HEIGHT;
-
-    const startX = Number(whiteRects[0].getAttribute('x'));
-    const startY = Number(whiteRects[0].getAttribute('y'));
-
-    // Record the positions of all existing white squares.
-    const occupied = new Set();
-
-    whiteRects.forEach(rect => {
-      const col = Math.round(
-        (Number(rect.getAttribute('x')) - startX) / stepX
-      );
-
-      const row = Math.round(
-        (Number(rect.getAttribute('y')) - startY) / stepY
-      );
-
-      occupied.add(`${row},${col}`);
-    });
-
-    // Create colored SVG rectangles for blocked squares.
-    const fragment = document.createDocumentFragment();
-
-    for (let row = 0; row < GRID_HEIGHT; row++) {
-      for (let col = 0; col < GRID_WIDTH; col++) {
-
-        // Leave playable squares untouched.
-        if (occupied.has(`${row},${col}`)) continue;
-
-        const rect = document.createElementNS(
-          'http://www.w3.org/2000/svg',
-          'rect'
-        );
-
-        rect.setAttribute('x', startX + col * stepX);
-        rect.setAttribute('y', startY + row * stepY);
-        rect.setAttribute('width', cellWidth);
-        rect.setAttribute('height', cellHeight);
-
-        // Checkerboard coloring.
-        rect.setAttribute(
-          'fill',
-          (row + col) % 2 === 0 ? RED : GREEN
-        );
-
-        // Preserve normal Exolve mouse interactions.
-        rect.setAttribute('pointer-events', 'none');
-
-        fragment.appendChild(rect);
-      }
-    }
-
-    // Insert colored squares after the background,
-    // but before the existing white squares.
-    svg.insertBefore(fragment, whiteRects[0]);
-
-    svg.dataset.blocksColored = 'true';
-
-    return true;
-  }
-
-  return false;
-}
-
-// Wait for Exolve to render its SVG grid.
-const gridObserver = new MutationObserver(() => {
-  if (colorBlockedSquares()) {
-    gridObserver.disconnect();
-  }
-});
-
-gridObserver.observe(document.body, {
-  childList: true,
-  subtree: true
-});
-
 createExolve(`
 exolve-begin
   exolve-id: xet-srodw9
@@ -170,9 +50,8 @@ exolve-begin
   9 <a href="https://themammothtribune.org/3652/on-campus/wrapping-up-the-holiday-spirit-at-toys-for-tots-drive/" target="_blank" rel="noopener noreferrer">WCA s Toys for Tots drive’s operator is Ms. ___</a> (5) [ARAVE]
   12 <a href="https://themammothtribune.org/3659/sports/team-spotlight-4-juniors-build-memories-at-the-deep-end/" target="_blank" rel="noopener noreferrer">Noah Lucero [2028] hits the gym because he’s ___</a> (4) [GOJO]
 exolve-end
+
 `);
-
 </script>
-
 </body>
 </html>
