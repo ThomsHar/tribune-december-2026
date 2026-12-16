@@ -5,6 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <link rel="stylesheet" type="text/css" href="https://viresh-ratnakar.github.io/exolve-m.css"/>
 <script src="https://viresh-ratnakar.github.io/exolve-m.js"></script>
+<script>
+function customizeExolve(p) {
+  const svgNS = "http://w3.org";
+
+  for (let r = 0; r < p.gridHeight; r++) {
+    for (let c = 0; c < p.gridWidth; c++) {
+      const cell = p.grid[r][c];
+      // Check if the cell is a black square
+      if (!cell.isLight && !cell.isDgmless) {
+        const rect = document.createElementNS(svgNS, "rect");
+        
+        // Use Exolve's exact cell coordinates and dimensions
+        rect.setAttribute("x", cell.cellLeft);
+        rect.setAttribute("y", cell.cellTop);
+        rect.setAttribute("width", p.cellW);
+        rect.setAttribute("height", p.cellH);
+        
+        // Alternate colors in a checkerboard pattern
+        rect.style.fill = (r + c) % 2 === 0 ? "#9e2f2f" : "#2a962a";
+        
+        // Keep the default click behavior (unselects active clue)
+        rect.addEventListener("click", p.boundListeners["deactivator"]);
+        
+        // Insert right after the black background so grid lines stay visible
+        p.background.insertAdjacentElement("afterend", rect);
+      }
+    }
+  }
+}
+</script>
 </head>
 <body>
 <script>
